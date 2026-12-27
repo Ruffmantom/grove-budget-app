@@ -19,7 +19,7 @@ const editable = (n) => (n / 100).toFixed(2).replace(/\.00$/, '');
 const sum = (a, f = (x) => x) => a.reduce((s, v) => s + f(v), 0);
 const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const today = iso(new Date()),
+let today = iso(new Date()),
   now = today.slice(0, 7);
 const monthTitle = (k) =>
   new Date(k + '-01T12:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
@@ -62,6 +62,7 @@ const fresh = () => ({
   target: 100000,
   extra: 0,
   debts: [],
+  payroll: null,
 });
 function sample() {
   const db = fresh(),
@@ -116,8 +117,17 @@ try {
   db = sample();
   saved = false;
 }
-let key = db.current,
-  tab = 'Overview',
+const routeTabs = { overview: 'Overview', budget: 'Budget', paycheck: 'Paycheck', transactions: 'Transactions', goals: 'Goals' };
+function routeFromHash() {
+  const [name, routeMonth] = location.hash.replace(/^#/, '').split('/');
+  return {
+    tab: routeTabs[(name || '').toLowerCase()] || 'Overview',
+    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(routeMonth || '') ? routeMonth : null,
+  };
+}
+const initialRoute = routeFromHash();
+let key = initialRoute.month || db.current,
+  tab = location.hash ? initialRoute.tab : 'Overview',
   filter = '',
   query = '',
   stage = null;
@@ -200,6 +210,9 @@ function validate(d) {
     )
       throw Error('Invalid transaction or category.');
   }
+  // Version-1 backups created before payroll had no payroll property.
+  if (d.payroll === undefined) d.payroll = null;
+  if (d.payroll !== null && typeof payrollValidateData === 'function') payrollValidateData(d.payroll);
   return d;
 }
 let toastTimer;
@@ -225,8 +238,33 @@ function commit(message, go = tab) {
   stage = null;
   tab = go;
   render();
+  setRoute(go, key);
   if (message) toast(message);
 }
+function setRoute(nextTab = tab, nextMonth = key) {
+  const name = Object.keys(routeTabs).find((k) => routeTabs[k] === nextTab) || 'overview';
+  const next = `#${name}/${nextMonth}`;
+  if (location.hash !== next) location.hash = next;
+}
+window.addEventListener('hashchange', () => {
+  const route = routeFromHash();
+  tab = route.tab;
+  if (route.month) key = route.month;
+  filter = query = '';
+  render();
+  scrollTo(0, 0);
+});
+function refreshLocalToday() {
+  const next = iso(new Date());
+  if (next !== today) {
+    today = next;
+    now = next.slice(0, 7);
+    render();
+  }
+}
+window.addEventListener('focus', refreshLocalToday);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLocalToday(); });
+setInterval(refreshLocalToday, 60000);
 window.addEventListener('storage', (e) => {
   if (e.key === storeKey || e.key === null) {
     saved = false;
@@ -236,6 +274,7 @@ window.addEventListener('storage', (e) => {
 const nav = [
   ['Overview', 'layout-dashboard'],
   ['Budget', 'wallet'],
+  ['Paycheck', 'clock-3'],
   ['Transactions', 'arrow-left-right'],
   ['Goals', 'target'],
 ];
@@ -261,6 +300,8 @@ function render() {
   const action =
     tab === 'Goals'
       ? btn('debt', icon('plus') + 'Add debt', 'btn primary')
+      : tab === 'Paycheck'
+        ? btn('payroll:entry:work', icon('plus', 19) + 'Log time', 'btn primary')
       : btn('import', icon('upload', 17) + 'Import', 'btn') +
         btn('tx', icon('plus', 19) + 'Add transaction', 'btn primary');
   main.innerHTML =
@@ -272,10 +313,13 @@ function render() {
       ? overview(m, s)
       : tab === 'Budget'
         ? budget(m, s)
+        : tab === 'Paycheck'
+          ? paycheckPage()
         : tab === 'Goals'
           ? goals(m, s)
           : activity(m, s)) +
     `<footer>${db.demo ? `You're exploring a sample budget. ${btn('start', 'Start my budget', 'link')}` : `${icon('lock-keyhole', 14)} Stored in this browser ${btn('settings', 'Manage data', 'link')}`}</footer>`;
+  if (tab === 'Paycheck') payrollInitializePreview();
 }
 function overview(m, s) {
   const show = m.cats.filter((c) => c.amount || s.used.get(c.id));
@@ -297,7 +341,7 @@ function overview(m, s) {
  <section class="card listCard"><div class="cardTitle"><h2>Budget categories</h2>${btn('tab:Budget', 'View budget ' + icon('arrow-right', 16), 'link')}</div>
  ${categoryRows(m, s, (show.length ? show : m.cats).slice(0, 7))}
  </section>
- <div class="stack flex flex-col gap-5 min-w-0"><section class="card recent"><div class="cardTitle"><h2>Recent transactions</h2>${btn('tab:Transactions', 'View all ' + icon('arrow-right', 16), 'link')}</div>${rows(m, sorted(m).slice(0, 5))}</section>${fundCard()}</div></div>`;
+ <div class="stack flex flex-col gap-5 min-w-0"><section class="card recent"><div class="cardTitle"><h2>Recent transactions</h2>${btn('tab:Transactions', 'View all ' + icon('arrow-right', 16), 'link')}</div>${rows(m, sorted(m).slice(0, 5))}</section>${fundCard()}${payrollSummaryCard()}</div></div>`;
 }
 function chart(s) {
   const amount = sum(s.byGroup, (v) => Math.max(v, 0)),
@@ -357,7 +401,7 @@ function budget(m, s) {
        ? `<div class="groupTitle">${g}<b>${usd(sum(l, (c) => c.amount))}</b></div>` + categoryRows(m, s, l)
        : '';
    })
-   .join('')}</section>`;
+   .join('')}</section>${payrollSummaryCard()}`;
 }
 const sorted = (m) => [...m.tx].sort((a, b) => b.date.localeCompare(a.date));
 function rows(m, list) {

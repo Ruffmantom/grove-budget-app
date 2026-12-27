@@ -495,7 +495,10 @@ function switchMonth(k) {
 document.addEventListener('click', (event) => {
   const trigger = event.target.closest('[data-act]');
   if (!trigger) return;
-  const [action, id] = trigger.dataset.act.split(':'),
+  const parts = trigger.dataset.act.split(':'),
+    action = parts[0],
+    id = parts[1],
+    extra = parts.slice(2).join(':'),
     m = month();
   try {
     switch (action) {
@@ -504,10 +507,11 @@ document.addEventListener('click', (event) => {
         stage = null;
         break;
       case 'tab':
-        tab = id;
         query = filter = '';
-        render();
-        scrollTo(0, 0);
+        setRoute(id, key);
+        break;
+      case 'payroll':
+        payrollAction(id, extra);
         break;
       case 'prev':
       case 'next':
@@ -548,7 +552,18 @@ document.addEventListener('click', (event) => {
           'Clear ' + monthTitle(key) + '?',
           'This deletes the income plan, categories and transactions for this month. Other months and goals stay unchanged.',
           () => {
+            const removedIds = new Set((db.months[key]?.tx || []).map((x) => x.id));
             delete db.months[key];
+            if (db.payroll) {
+              delete db.payroll.funding[key];
+              for (const period of Object.values(db.payroll.periods || {})) {
+                if (removedIds.has(period.receivedTxId)) {
+                  delete period.receivedTxId;
+                  period.received = null;
+                }
+                if (period.received && period.received.date.startsWith(key)) period.received = null;
+              }
+            }
             filter = query = '';
             commit('Month cleared', 'Overview');
           },
@@ -734,11 +749,20 @@ document.addEventListener('input', (e) => {
     query = e.target.value;
     $('#txList').innerHTML = txList(month());
   }
+  if (e.target.matches('[data-payroll-extra]')) {
+    const checkId = $('#payrollTry')?.dataset.checkId;
+    const selected = payrollPeriodsForMonth(key).find((x) => x.id === checkId);
+    if (selected) payrollUpdatePreview(payrollCheckCalc(selected));
+  }
 });
 document.addEventListener('change', (e) => {
   if (e.target.id === 'filter') {
     filter = e.target.value;
     $('#txList').innerHTML = txList(month());
+  }
+  if (e.target.id === 'payrollCheckSelect') {
+    payrollSelectedCheck = e.target.value;
+    render();
   }
 });
 modal.addEventListener('cancel', () => {

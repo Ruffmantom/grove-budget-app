@@ -2,6 +2,8 @@
 @source "./index.html";
 @source "./app.js";
 @source "./core.js";
+@source "./payroll.js";
+@source "./paycheck.js";
 @theme {
   --font-sans: 'DM Sans', system-ui, sans-serif;
   --color-grove: #155842;
@@ -790,7 +792,7 @@ input[type='checkbox'] {
   nav button {
     flex-direction: column;
     gap: 4px;
-    width: 24%;
+    width: 20%;
     font-size: 12px;
     padding: 9px 0;
   }
@@ -1092,6 +1094,309 @@ input[type='checkbox'] {
   padding: 10px 13px;
   border-radius: 12px;
   font-size: 13px;
+}
+.payrollSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+  border-left: 4px solid #68a785;
+}
+.payrollSummary > div {
+  min-width: 0;
+}
+.payrollSummary p {
+  margin-top: 5px;
+}
+.payrollIntro {
+  max-width: 760px;
+  margin: 20px auto;
+}
+.payrollIntro p {
+  margin: 10px 0;
+}
+.payrollDecision,
+.payrollTools,
+.payrollMath {
+  margin-bottom: 18px;
+}
+.payrollDecision {
+  border-top: 4px solid #72aa88;
+}
+.payrollDecisionTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 0.46fr);
+  gap: 18px;
+  align-items: end;
+}
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--leaf);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.payrollNumbers,
+.payrollBudgetBrief,
+.payrollTimeTotals {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 12px;
+}
+.payrollNumbers > div,
+.payrollBudgetBrief > div,
+.payrollTimeTotals > div {
+  min-width: 0;
+  padding: 12px;
+  background: #f4f8f4;
+  border-radius: 12px;
+}
+.payrollNumbers small,
+.payrollBudgetBrief small,
+.payrollTimeTotals small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.payrollNumbers b,
+.payrollBudgetBrief b,
+.payrollTimeTotals b {
+  display: block;
+  margin-top: 4px;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+.payrollRecommendation {
+  margin: 14px 0;
+  padding: 15px;
+  border-radius: 13px;
+  background: #eaf6ec;
+  color: #174d38;
+}
+.payrollRecommendation > b {
+  display: block;
+  font-size: 20px;
+}
+.payrollRecommendation p {
+  margin-top: 6px;
+}
+.payrollSuggested {
+  margin-top: 10px;
+  font-weight: 650;
+}
+.coveredLine {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: #eaf6ec;
+  color: #174d38;
+  border-radius: 12px;
+  font-weight: 700;
+}
+.payrollActionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 12px 0;
+}
+.payrollTools > .cardTitle,
+.payrollCard > .cardTitle {
+  align-items: flex-start;
+}
+.payrollTryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.payrollTryGrid label,
+.payrollDaySetup label:not(.check) {
+  min-width: 0;
+  font-size: 12px;
+}
+.payrollTryGrid small {
+  display: block;
+  margin-top: 2px;
+}
+.payrollTryGrid input {
+  margin-top: 5px;
+  min-height: 43px;
+}
+.payrollSetupGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.payrollScheduleSetup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+.payrollDaySetup {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 0.8fr 0.8fr;
+  gap: 6px;
+  align-items: center;
+  padding: 8px;
+  background: #f6f8f6;
+  border-radius: 10px;
+}
+.payrollDaySetup input {
+  min-height: 39px;
+  padding: 7px;
+}
+.payrollDaySetup .check {
+  font-size: 12px;
+}
+.payrollCategoryChecks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 12px;
+}
+.payrollTimeTotals {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 12px 0 18px;
+}
+.payrollWeek {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.payrollWeekTotal {
+  margin: 10px 13px 0;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #fffae9;
+  color: #715919;
+  font-size: 12px;
+}
+.payrollWeekTotals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  padding: 10px 12px;
+  background: #fbfcfb;
+}
+.payrollWeekTotals > div {
+  min-width: 0;
+}
+.payrollWeekTotals small {
+  display: block;
+  font-size: 11px;
+}
+.payrollWeekTotals b {
+  font-size: 13px;
+}
+.payrollWeek .groupTitle {
+  padding: 10px 13px;
+  gap: 12px;
+  font-size: 13px;
+}
+.payrollDayRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(135px, 0.68fr);
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.payrollDayRow small {
+  display: block;
+  margin-top: 3px;
+}
+.payrollDayActions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.payrollDayActions .link,
+.payrollDayRow > div > .link {
+  min-height: 44px;
+}
+.plannedLabel {
+  color: #855b15;
+  font-weight: 600;
+}
+.payrollMath summary {
+  cursor: pointer;
+  color: var(--forest);
+  font-size: 18px;
+  font-weight: 700;
+}
+.payrollMathBreakdown {
+  display: grid;
+  gap: 8px;
+  margin-top: 15px;
+}
+.payrollMathBreakdown > div,
+.payrollEvents > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.payrollMathTotal {
+  color: var(--forest);
+  font-weight: 700;
+}
+.payrollEvents > div small {
+  grid-column: 1/-1;
+}
+.payrollListRow {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+@media (max-width: 920px) {
+  nav button { width: 20%; }
+}
+@media (max-width: 650px) {
+  .payrollDecisionTop,
+  .payrollSetupGrid {
+    grid-template-columns: 1fr;
+  }
+  .payrollNumbers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .payrollTryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .payrollDayRow {
+    grid-template-columns: 1fr;
+  }
+  .payrollDayActions {
+    justify-content: flex-start;
+  }
+  .payrollDaySetup {
+    grid-template-columns: minmax(74px, 1fr) 0.8fr 0.8fr;
+  }
+}
+@media (max-width: 420px) {
+  .payrollDaySetup {
+    grid-template-columns: 1fr 1fr;
+  }
+  .payrollDaySetup .check {
+    grid-column: 1/-1;
+  }
+  .payrollNumbers > div,
+  .payrollBudgetBrief > div,
+  .payrollTimeTotals > div {
+    padding: 10px;
+  }
+  .payrollNumbers b,
+  .payrollBudgetBrief b,
+  .payrollTimeTotals b {
+    font-size: 15px;
+  }
 }
 @media (max-width: 570px) {
   .figures small {

@@ -23,19 +23,31 @@ A mobile monthly budget planner built with HTML, JavaScript and Tailwind CSS v4.
 - Tap a category to edit it, or **Copy plan** to reuse limits in another month. Click a transaction to correct or remove it. **Transactions** shows income, spending, transfers and net cash flow.
 - **Goals** tracks your emergency fund and debt balances across months. Enter the latest balances yourself. The snowball shows suggested non-mortgage payments in order of smallest balance after minimums. It does not calculate interest, initiate payments or change the monthly plan.
 
+## Plan a paycheck
+
+Open **Paycheck** to set your hourly rates, confirmed payroll dates, employer workweek, overtime rule, regular schedule and extra time available by weekday. Biweekly and a 40-hour weekly overtime threshold are starting suggestions; confirm and edit the rules with your employer. Paid PTO and paid holidays have separate overtime switches. Historical time entries keep the rates and rules effective on their work dates.
+
+Enter the retained share of gross pay and fixed deductions per check, or calibrate the estimate from a representative paystub. Paycheck amounts are estimates, not spendable cash guarantees. A confirmed take-home override locks its check until you clear it. Unsupported premiums can use a manual gross adjustment.
+
+For each budget month, enter spendable opening cash as of the first day, a minimum cushion, and dated payments that must clear. Choose **Full budget** or **Required payments**. Full budget reserves category limits and unpaid commitments. Actual transactions, transfers, future dated transactions, unmatched deposits and undated category allowance appear in the dated cash timeline so an earlier shortfall is separate from the month-end gap.
+
+The timecard groups local work dates by the configured workweek. Log worked time, PTO and paid holidays separately. **Try different hours** previews a schedule and estimated check; accept it to add planned shifts. Planned shifts remain marked planned until you log them. Logging a planned shift replaces the plan, and matching a posted deposit replaces that check's forecast once. Verify estimates against your paystubs and confirm that a proposed shift is available and approved.
+
+The Paycheck view uses a hash route (for example, `#paycheck/2027-05`) so GitHub Pages keeps the same pathname and local data store. Reload, browser back/forward and month selection keep the selected view.
+
 ## Back up and move data
 
-**Settings → Download backup** exports every month and goal to a private JSON file. Transfer it securely to your other device and use **Settings → Restore a backup** there. Restore replaces all Grove data at that location. Save a backup before clearing browser data, changing sites, changing browsers or replacing data. There is no automatic cloud sync. Opening the site from a home screen shortcut may use a separate storage area.
+**Settings → Download backup** exports every month, goal and optional payroll setup. Payroll backups include pay rates and rules, schedules, timecards, planned shifts, check adjustments and deposit links, opening cash, dated payments and confirmed future receipts. These details are sensitive. Keep backups off GitHub and transfer them securely. Use **Settings → Restore a backup** on the other device. Restore replaces all Grove data at that location. Older version-1 Grove backups without payroll data still restore. Save a backup before clearing browser data, changing sites, changing browsers or replacing data. There is no automatic cloud sync. Opening the site from a home screen shortcut may use a separate storage area.
 
 ## Customize
 
-The published site uses compiled `style.css`. Edit that file directly for a quick change. To rebuild from `tailwind.css`, use Node and npm in a local development copy.
+The published site uses compiled `style.css`. Edit that file directly for a quick change. To rebuild from `tailwind.css`, use Node and npm in a local development copy. The Tailwind source list includes `payroll.js` and `paycheck.js`.
 
 ```sh
 npm install --no-save tailwindcss@4.3.5 @tailwindcss/cli@4.3.5
 npx @tailwindcss/cli -i tailwind.css -o style.css --minify
 ```
 
-Only upload the original static app files and any intentional edits. Keep node_modules private. The separate Playground HTML contains the browser version of Tailwind v4 and embedded local assets. Use the ZIP version for production. The Playground file uses script hashes, so edit the source files from the ZIP for JavaScript changes.
+Only upload the original static app files and any intentional edits. Keep `plans/handoff.md`, test fixtures and node_modules out of the published site. The updated `Grove-Paycheck.zip` contains the static app, compiled CSS, local assets and these setup notes. The separate Playground HTML contains the browser version of Tailwind v4 and embedded local assets. Use the ZIP version for production. The Playground file uses script hashes, so edit the source files from the ZIP for JavaScript changes.
 
 The budgeting ideas draw on Ramsey Solutions’ [zero-based budgeting](https://www.ramseysolutions.com/budgeting/how-to-make-a-zero-based-budget), [Baby Steps](https://www.ramseysolutions.com/dave-ramsey-7-baby-steps) and [debt snowball](https://www.ramseysolutions.com/debt/how-the-debt-snowball-method-works). Grove is independent and unaffiliated. See LICENSES.txt for Tailwind CSS, DM Sans, Lucide and fflate licenses.
