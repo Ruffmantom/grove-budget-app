@@ -13,6 +13,18 @@ function payrollDefaultPeriodStart() {
 function payrollDefaultEnd(start, frequency) {
   return payrollDateAdd(start, frequency === 'weekly' ? 6 : 13);
 }
+function payrollShowHelp() {
+  popup('How Grove estimates a paycheck', `<p>Grove turns your confirmed payroll rules and time entries into an estimated take-home amount, then places that amount on the check’s deposit date.</p>
+    <ol class="payrollHelpSteps">
+      <li><b>Set the pay rules.</b> Enter regular pay, the full overtime rate (or multiplier), the employer workweek, the threshold, and whether PTO or paid holidays count toward that threshold.</li>
+      <li><b>Enter time.</b> Dated work, PTO, paid holidays, planned shifts, and remaining scheduled shifts are kept separate. A single-day entry is limited to 24 hours. If you only know a running total, use <b>Enter workweek total</b> and split it by employer workweek.</li>
+      <li><b>Find overtime.</b> A 40-hour weekly threshold is checked separately for each employer workweek. Grove does not add two weeks together unless you select a pay-period threshold your employer confirms. Qualifying time is worked time plus PTO or holiday hours only when those switches are enabled. Only worked hours can receive the overtime rate; PTO and paid holidays stay at the regular rate.</li>
+      <li><b>Estimate gross and take-home.</b> Straight-time work, PTO, and paid holidays use the regular rate. Overtime work uses the full overtime rate you entered. Grove then applies your retained share and fixed per-check deductions. The result is an estimate, not a guaranteed deposit.</li>
+      <li><b>Check timing and try a plan.</b> Work affects a check only through its cutoff; cash arrives on its deposit date. Grove compares deposits with dated budget needs, then previews extra time only on dates and within capacity you marked available. The preview is not scheduled until you accept it.</li>
+    </ol>
+    <p class="note"><b>About the 24-hour message:</b> a single dated entry cannot be longer than one day. Thresholds and workweek totals can be up to 168 hours. Grove previously applied the daily limit to those totals too; that was incorrect and is fixed.</p>
+    <p>Confirm the overtime rule, cutoff, and take-home estimate with your employer and paystub. Grove does not include unsupported premiums unless you enter an adjustment.</p>`);
+}
 function payrollEditSetup() {
   const p = payrollState(), s = p.settings;
   const rate = s ? payrollRateAt(today) : null;
@@ -36,20 +48,21 @@ function payrollEditSetup() {
     <label>Full overtime hourly rate<div class="cash"><span>$</span><input name="otRate" inputmode="decimal" value="${rate ? editable(rate.otRateCents) : ''}"></div></label>
     <label>OT multiplier<input name="otMultiplier" inputmode="decimal" type="number" min="1" max="5" step="0.05" value="1.5"></label>
     <p id="payrollRatePreview" class="note" aria-live="polite">Enter the regular rate to preview overtime pay.</p>
-    <div class="grid gap-3 sm:grid-cols-2">${payrollMoney('fixed', 'Fixed deductions per check', rates.fixedDeductionsCents)}
+    ${payrollMoney('fixed', 'Fixed deductions per check', rates.fixedDeductionsCents)}
     <label>Share of gross retained (%)<input name="retention" type="number" inputmode="decimal" min="0" max="100" step="0.1" required value="${rates.retentionBps / 100}"></label>
     ${payrollMoney('paystubGross', 'Paystub gross for calibration (optional)', null, false)}${payrollMoney('paystubNet', 'Paystub take-home for calibration (optional)', null, false)}
-    <label>Additional earnings retention (%)<input name="additionalRetention" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${rates.additionalRetentionBps == null ? '' : rates.additionalRetentionBps / 100}"></label></div>
+    <label>Additional earnings retention (%)<input name="additionalRetention" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="${rates.additionalRetentionBps == null ? '' : rates.additionalRetentionBps / 100}"></label>
     <p>Take-home is an estimate. When both paystub amounts are provided, Grove calibrates retention as (net + fixed deductions) ÷ gross. Leave additional earnings blank to use the same retention rate.</p>
-    <h3>Payroll calendar and overtime</h3>
+    <div class="payrollSectionHeader"><h3>Payroll calendar and overtime</h3>${btn('payroll:help', icon('info', 17), 'square small', 'How paycheck estimates work')}</div>
     <label>Pay frequency<select name="frequency">${options([['weekly', 'Weekly'], ['biweekly', 'Biweekly'], ['manual', 'Manual dates']], frequency)}</select></label>
     ${payrollDateInput('periodStart', 'Confirmed period start', start)}
     ${payrollDateInput('periodEnd', 'Confirmed period end', end)}
     ${payrollDateInput('depositDate', 'Deposit date', deposit)}
     ${payrollDateInput('cutoffDate', 'Last date work can affect this check', cutoff)}
-    <div class="grid gap-3 sm:grid-cols-2"><label>Workweek starts<select name="workweekStart">${options(Array.from({ length: 7 }, (_, i) => [i, payrollDayName(i)]), rates.workweekStart)}</select></label>
-    <label>Overtime threshold (hours)<input name="threshold" type="number" min="0" max="168" step="0.25" inputmode="decimal" required value="${rates.thresholdMinutes / 60}"></label></div>
+    <label>Workweek starts<select name="workweekStart">${options(Array.from({ length: 7 }, (_, i) => [i, payrollDayName(i)]), rates.workweekStart)}</select></label>
+    <label>Overtime threshold (hours before overtime in the selected window)<input name="threshold" type="number" min="0" max="168" step="0.25" inputmode="decimal" required value="${rates.thresholdMinutes / 60}"></label>
     <label>Overtime threshold applies to<select name="thresholdMode">${options([['week', 'Each employer workweek'], ['period', 'Pay period (only when employer confirms it)']], rates.thresholdMode)}</select></label>
+    <p class="payrollHint">For example, a 40-hour weekly threshold means the hours above 40 in each employer workweek may earn overtime. Grove does not combine two weeks unless you choose a pay-period threshold. PTO and paid holiday hours count only when their switches below are on.</p>
     <label class="check"><input type="checkbox" name="countPTO" ${rates.countPTO ? 'checked' : ''}>Paid PTO counts toward overtime threshold</label>
     <label class="check"><input type="checkbox" name="countHoliday" ${rates.countHoliday ? 'checked' : ''}>Paid holidays count toward overtime threshold</label>
     <p>Confirm these rules with your employer. Grove does not pool weeks unless you explicitly choose a pay-period threshold.</p>
@@ -86,7 +99,7 @@ function payrollEditSetup() {
       extraMinutes: payrollReadMinutes(form[`extra${day}`]),
       available: !!form[`available${day}`],
     }));
-    const thresholdMinutes = payrollReadMinutes(form.threshold, false);
+    const thresholdMinutes = payrollReadMinutes(form.threshold, false, 168, 'overtime threshold');
     const old = p.settings;
     const settings = {
       frequency: form.frequency,
@@ -233,7 +246,7 @@ function payrollEditWeeklyTotal(requestedStart = '') {
     <p>This running total covers the selected employer workweek through the date above. Individual worked entries in that range are excluded from the total so hours are not counted twice. Keep paid leave in separate entries. Do not enter a combined two-week total; split it by workweek before asking Grove to recommend extra hours.</p>`, 'Save weekly total', (form) => {
     const selectedRule = payrollRateAt(form.weekStart);
     if (!payrollValidDate(form.weekStart) || !payrollValidDate(form.throughDate) || form.throughDate > today || payrollWeekStart(form.throughDate, selectedRule?.workweekStart ?? 1) !== form.weekStart) throw Error('Choose a valid workweek start and a date within that workweek up through today.');
-    const workedMinutes = payrollReadMinutes(form.hours, false);
+    const workedMinutes = payrollReadMinutes(form.hours, false, 168, 'workweek total');
     const existing = p.weeklyTotals[form.weekStart];
     p.weeklyTotals[form.weekStart] = { weekStart: form.weekStart, throughDate: form.throughDate, workedMinutes };
     commit(existing ? 'Workweek total updated' : 'Workweek total saved', 'Paycheck');
@@ -482,7 +495,7 @@ function paycheckPage() {
   const selectOptions = [['month', `Full ${monthTitle(key)}`], ...depositPeriods.map((x) => [x.id, `Check · ${payrollFormatDay(x.deposit)}`])];
   if (next && !selectOptions.some(([id]) => id === next.id)) selectOptions.push([next.id, `Next check · ${payrollFormatDay(next.deposit)}`]);
   const page = `<section class="payrollDecision card pad">
-    <div class="payrollDecisionTop"><div><p class="eyebrow">${selected ? 'Selected paycheck' : 'Month view'}</p><h2>${selected ? `Deposit ${payrollFormatDay(selected.deposit)}` : monthTitle(key)}</h2>${selected ? `<p>Pay period ${payrollFormatDay(selected.start)}–${payrollFormatDay(selected.end)} · last eligible day ${payrollFormatDay(selected.cutoff)}</p>` : '<p>All checks and payments in the selected month.</p>'}</div><label>View<select id="payrollCheckSelect">${options(selectOptions, selected?.id || 'month')}</select></label></div>
+    <div class="payrollDecisionTop"><div><p class="eyebrow">${selected ? 'Selected paycheck' : 'Month view'}</p><div class="payrollPageHeading"><h2>${selected ? `Deposit ${payrollFormatDay(selected.deposit)}` : monthTitle(key)}</h2>${btn('payroll:help', icon('info', 17), 'square small', 'How Grove estimates this check')}</div>${selected ? `<p>Pay period ${payrollFormatDay(selected.start)}–${payrollFormatDay(selected.end)} · last eligible day ${payrollFormatDay(selected.cutoff)}</p>` : '<p>All checks and payments in the selected month.</p>'}</div><label>View<select id="payrollCheckSelect">${options(selectOptions, selected?.id || 'month')}</select></label></div>
     ${!forecast.funded ? `<div class="warning">Enter month-start cash and dated payments before Grove calculates a precise work target. ${btn('payroll:funding', 'Set up this month', 'link')}</div>` : ''}
     ${inputsIncomplete ? `<div class="warning">Set regular workdays and confirmed extra-time capacity, then add a dated worked-time entry or a workweek total for each past scheduled shift before Grove estimates extra hours. ${[...new Set([...forecast.warnings, ...targetMissing.map((d) => `Work hours need a dated entry or workweek total for ${payrollFormatDay(d)}.`)])].map(esc).join(' ')}</div>` : ''}
     ${nextLocked ? `<div class="warning"><b>Next check is locked.</b> ${esc(payrollFormatDay(next.deposit))} is past the eligible cutoff. Extra work can affect the check deposited ${firstChangeable ? payrollFormatDay(firstChangeable.deposit) : 'after the next changeable period'}.</div>` : ''}
@@ -509,6 +522,7 @@ function paycheckPage() {
 
 function payrollAction(id, extra = '') {
   const parts = extra ? extra.split(':') : [];
+  if (id === 'help') return payrollShowHelp();
   if (id === 'setup') return payrollEditSetup();
   if (id === 'funding') return payrollEditFunding();
   if (id === 'obligation') return payrollEditObligation(parts[0] || '');

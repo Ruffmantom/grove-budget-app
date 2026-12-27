@@ -1138,6 +1138,39 @@ input[type='checkbox'] {
 .payrollIntro p {
   margin: 10px 0;
 }
+.payrollSectionHeader,
+.payrollPageHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.payrollPageHeading {
+  justify-content: flex-start;
+}
+.payrollPageHeading .square,
+.payrollSectionHeader .square {
+  width: 40px;
+  height: 40px;
+}
+.payrollHint {
+  margin: -4px 0 2px;
+  padding: 11px 13px;
+  border-left: 3px solid var(--leaf);
+  border-radius: 9px;
+  background: #f4f7f3;
+  color: var(--muted);
+  font-size: 13px;
+}
+.payrollHelpSteps {
+  display: grid;
+  gap: 12px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.payrollHelpSteps li {
+  padding-left: 3px;
+}
 .payrollDecision,
 .payrollTools,
 .payrollMath {
@@ -1531,6 +1564,10 @@ input[type='checkbox'] {
 :root[data-theme="dark"] .coveredLine {
   color: #c4e7d0;
   background: #20372a;
+}
+:root[data-theme="dark"] .payrollHint {
+  color: #c2d5c7;
+  background: #202c24;
 }
 :root[data-theme="dark"] .payrollSummary {
   border-left-color: #6cba87;

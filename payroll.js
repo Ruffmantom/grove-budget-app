@@ -110,11 +110,15 @@ function payrollCentsInput(value) {
   if (v === null || v < 0) throw Error('Enter a nonnegative dollar amount.');
   return v;
 }
-function payrollReadMinutes(value, allowZero = true) {
+function payrollReadMinutes(value, allowZero = true, maxHours = 24, description = 'daily entry') {
   const n = Number(value);
   if (!Number.isFinite(n) || n < 0 || (!allowZero && n === 0)) throw Error('Enter valid hours.');
   const minutes = Math.round(n * 60);
-  if (minutes > 1440) throw Error('A daily entry cannot exceed 24 hours.');
+  if (minutes > maxHours * 60) {
+    throw Error(maxHours === 24
+      ? 'A single-day entry cannot exceed 24 hours. For hours across multiple days, use Enter workweek total and split totals by employer workweek.'
+      : `That ${description} cannot exceed ${maxHours} hours.`);
+  }
   return minutes;
 }
 function payrollDateInput(name, label, value, required = true) {
