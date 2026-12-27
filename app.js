@@ -81,7 +81,7 @@ function popup(title, body, saveLabel = '', handler = null) {
       '</p>' +
       body;
   }
-  modal.innerHTML = `<form><div class="cardTitle"><h2 id="dialog-title">${title}</h2>${btn('close', icon('x', 21), 'square', 'Close')}</div><div class="fields">${body}</div><div role="alert" id="error"></div>${saveLabel ? `<div class="flex justify-end gap-2 mt-5">${btn('close', 'Cancel')}<button class="btn primary" type="submit">${saveLabel}</button></div>` : ''}</form>`;
+  modal.innerHTML = `<form><div class="cardTitle modalTitle"><h2 id="dialog-title">${title}</h2>${btn('close', icon('x', 21), 'square', 'Close')}</div><div class="fields">${body}</div><div role="alert" id="error"></div>${saveLabel ? `<div class="modalActions flex justify-end gap-2">${btn('close', 'Cancel')}<button class="btn primary" type="submit">${saveLabel}</button></div>` : ''}</form>`;
   modal.querySelector('form').onsubmit = (e) => {
     e.preventDefault();
     try {
@@ -267,6 +267,8 @@ function settings() {
   popup(
     'Settings & data',
     `<p>Grove saves in this browser on this device. Clearing site data removes your budgets. Backups contain sensitive data. Keep them private.</p>
+ <label>Appearance<select name="theme">${options([['system', 'Use device setting'], ['light', 'Light'], ['dark', 'Dark']], db.theme || 'system')}</select></label>
+ <p>The appearance preference is saved with this browser’s Grove data.</p>
  ${db.demo ? btn('start', 'Start my budget', 'btn primary') : ''}
  ${btn('backup', icon('download') + 'Download backup')}
  <label class="fileBtn">${icon('upload')} Restore a backup<input type="file" id="restore" accept=".json,application/json"></label>
@@ -274,6 +276,11 @@ function settings() {
  ${!db.demo && db.months[key] ? btn('clearMonth', 'Clear ' + monthTitle(key), 'link red') : ''}
  ${btn('reset', 'Clear all local data', 'link red')}
  <p>Grove is an independent planner inspired by zero-based budgeting. No bank connection or cloud account.</p>`,
+    'Save settings',
+    (form) => {
+      db.theme = ['system', 'light', 'dark'].includes(form.theme) ? form.theme : 'system';
+      commit('Settings saved');
+    },
   );
   $('#restore').onchange = async (e) => {
     try {

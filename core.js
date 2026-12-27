@@ -58,6 +58,7 @@ const fresh = () => ({
   version: 1,
   months: {},
   current: now,
+  theme: 'system',
   fund: 0,
   target: 100000,
   extra: 0,
@@ -212,9 +213,18 @@ function validate(d) {
   }
   // Version-1 backups created before payroll had no payroll property.
   if (d.payroll === undefined) d.payroll = null;
+  if (!['system', 'light', 'dark'].includes(d.theme)) d.theme = 'system';
   if (d.payroll !== null && typeof payrollValidateData === 'function') payrollValidateData(d.payroll);
   return d;
 }
+function applyTheme() {
+  const dark = db.theme === 'dark' || (db.theme !== 'light' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('meta[name="theme-color"]')?.setAttribute('content', dark ? '#111a15' : '#165442');
+}
+const systemThemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
+systemThemeQuery?.addEventListener?.('change', () => { if (db.theme === 'system') applyTheme(); });
+applyTheme();
 let toastTimer;
 function toast(msg) {
   const t = $('#toast');
@@ -237,6 +247,7 @@ function commit(message, go = tab) {
   if (modal.open) modal.close();
   stage = null;
   tab = go;
+  applyTheme();
   render();
   setRoute(go, key);
   if (message) toast(message);

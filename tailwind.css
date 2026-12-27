@@ -569,6 +569,13 @@ dialog {
   box-shadow: 0 14px 80px #102d3033;
   overscroll-behavior: contain;
 }
+dialog > form {
+  width: 100%;
+  max-height: calc(92dvh - 50px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 dialog::backdrop {
   background: #0f2e2470;
   backdrop-filter: blur(4px);
@@ -583,6 +590,21 @@ dialog h2 {
   display: grid;
   gap: 15px;
   grid-template-columns: minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline: 1px;
+}
+.modalTitle {
+  flex: 0 0 auto;
+}
+.modalActions {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  background: #fff;
 }
 label {
   display: block;
@@ -1231,24 +1253,35 @@ input[type='checkbox'] {
 }
 .payrollScheduleSetup {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
+.payrollScheduleHeader,
 .payrollDaySetup {
   display: grid;
-  grid-template-columns: minmax(80px, 1fr) 0.8fr 0.8fr;
-  gap: 6px;
+  grid-template-columns: minmax(86px, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
   align-items: center;
-  padding: 8px;
+}
+.payrollScheduleHeader {
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.payrollDaySetup {
+  padding: 5px 8px;
   background: #f6f8f6;
   border-radius: 10px;
 }
 .payrollDaySetup input {
-  min-height: 39px;
-  padding: 7px;
+  min-height: 41px;
+  padding: 6px;
 }
 .payrollDaySetup .check {
   font-size: 12px;
+  min-width: 0;
 }
 .payrollCategoryChecks {
   display: grid;
@@ -1376,16 +1409,22 @@ input[type='checkbox'] {
   .payrollDayActions {
     justify-content: flex-start;
   }
-  .payrollDaySetup {
-    grid-template-columns: minmax(74px, 1fr) 0.8fr 0.8fr;
-  }
 }
 @media (max-width: 420px) {
+  .payrollScheduleHeader,
   .payrollDaySetup {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(78px, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  .payrollScheduleHeader {
+    font-size: 10px;
   }
   .payrollDaySetup .check {
-    grid-column: 1/-1;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .payrollDaySetup {
+    padding-inline: 6px;
   }
   .payrollNumbers > div,
   .payrollBudgetBrief > div,
@@ -1396,6 +1435,212 @@ input[type='checkbox'] {
   .payrollBudgetBrief b,
   .payrollTimeTotals b {
     font-size: 15px;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #111a15;
+  --leaf: #7ccc9e;
+  --line: #34483a;
+  --muted: #a6b5aa;
+  --forest: #286f50;
+}
+:root[data-theme="dark"] body {
+  color: #e4eee7;
+}
+:root[data-theme="dark"] header,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .month,
+:root[data-theme="dark"] .square,
+:root[data-theme="dark"] dialog,
+:root[data-theme="dark"] nav {
+  color: #e4eee7;
+  background-color: #19241d;
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .brand {
+  color: #c3e7d0;
+}
+:root[data-theme="dark"] .legend span,
+:root[data-theme="dark"] .empty {
+  color: #b8c8bd;
+}
+:root[data-theme="dark"] nav button {
+  color: #b2c1b7;
+}
+:root[data-theme="dark"] nav button:hover,
+:root[data-theme="dark"] .square:hover,
+:root[data-theme="dark"] .month button:hover,
+:root[data-theme="dark"] .txRow:hover,
+:root[data-theme="dark"] button.catRow:hover {
+  background: #26362b;
+}
+:root[data-theme="dark"] nav .active {
+  color: #a2dfb8;
+  background: #20352a;
+}
+:root[data-theme="dark"] .btn,
+:root[data-theme="dark"] .fileBtn {
+  color: #e4eee7;
+  background: #222f26;
+  border-color: #425647;
+}
+:root[data-theme="dark"] .btn:hover,
+:root[data-theme="dark"] .fileBtn:hover {
+  background: #2b3b30;
+}
+:root[data-theme="dark"] .btn.primary {
+  color: #fff;
+  background: #286f50;
+  border-color: #398462;
+}
+:root[data-theme="dark"] .link,
+:root[data-theme="dark"] a {
+  color: #94d8ad;
+}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select {
+  color: #e4eee7;
+  background: #121b15;
+  border-color: #425647;
+}
+:root[data-theme="dark"] input::placeholder {
+  color: #91a397;
+}
+:root[data-theme="dark"] .demo {
+  color: #f3d789;
+  background: #39311d;
+  border-color: #5b4e2b;
+}
+:root[data-theme="dark"] .saved {
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+}
+:root[data-theme="dark"] .groupTitle,
+:root[data-theme="dark"] .summary:not(.card),
+:root[data-theme="dark"] .payrollDaySetup,
+:root[data-theme="dark"] .payrollWeekTotals,
+:root[data-theme="dark"] .payrollNumbers > div,
+:root[data-theme="dark"] .payrollBudgetBrief > div,
+:root[data-theme="dark"] .payrollTimeTotals > div {
+  color: #dce9df;
+  background-color: #202c24;
+}
+:root[data-theme="dark"] .payrollRecommendation,
+:root[data-theme="dark"] .coveredLine {
+  color: #c4e7d0;
+  background: #20372a;
+}
+:root[data-theme="dark"] .payrollSummary {
+  border-left-color: #6cba87;
+}
+:root[data-theme="dark"] .payrollDecision {
+  border-top-color: #6cba87;
+}
+:root[data-theme="dark"] .payrollWeek,
+:root[data-theme="dark"] .payrollDayRow,
+:root[data-theme="dark"] .payrollListRow {
+  border-color: #34483a;
+}
+:root[data-theme="dark"] .catRow.labels {
+  color: #b7c5ba;
+  background: #202b23;
+  border-color: #334438;
+}
+:root[data-theme="dark"] .catRow + .catRow:not(.labels),
+:root[data-theme="dark"] .txRow + .txRow,
+:root[data-theme="dark"] .txRow:first-of-type,
+:root[data-theme="dark"] .listCard .cardTitle,
+:root[data-theme="dark"] .reviewItem {
+  border-color: #304237;
+}
+:root[data-theme="dark"] .tone1,
+:root[data-theme="dark"] [data-act="cat:food"] .badge {
+  color: #f2bd70;
+  background: #3a2c1c;
+}
+:root[data-theme="dark"] .tone2,
+:root[data-theme="dark"] [data-act="cat:utilities"] .badge {
+  color: #c2a7f3;
+  background: #302743;
+}
+:root[data-theme="dark"] .tone3,
+:root[data-theme="dark"] [data-act="cat:transport"] .badge {
+  color: #8dc8e8;
+  background: #1e3440;
+}
+:root[data-theme="dark"] .tone4,
+:root[data-theme="dark"] [data-act="cat:health"] .badge {
+  color: #f2a29b;
+  background: #3b2524;
+}
+:root[data-theme="dark"] .badge {
+  color: #a2dfb8;
+  background: #20372a;
+}
+:root[data-theme="dark"] .tone5 {
+  color: #becbc1;
+  background: #29352c;
+}
+:root[data-theme="dark"] .track {
+  background: #334238;
+}
+:root[data-theme="dark"] .note,
+:root[data-theme="dark"] .demoNote {
+  color: #c2d5c7;
+  background: #202c24;
+}
+:root[data-theme="dark"] .warning {
+  color: #f0d28a;
+  background: #3a311e;
+}
+:root[data-theme="dark"] .planStatus {
+  color: #b5e5c5;
+  background: #20372a;
+}
+:root[data-theme="dark"] .payrollMath summary,
+:root[data-theme="dark"] .payrollMathTotal {
+  color: #94d8ad;
+}
+:root[data-theme="dark"] .green {
+  color: #84d7a5;
+}
+:root[data-theme="dark"] .red,
+:root[data-theme="dark"] #error {
+  color: #ff9a91;
+}
+:root[data-theme="dark"] .payrollWeekTotal {
+  color: #f0d28a;
+  background: #3a311e;
+}
+:root[data-theme="dark"] .drop {
+  color: #a2dfb8;
+  background: #1b3024;
+  border-color: #50765c;
+}
+:root[data-theme="dark"] #toast {
+  color: #f5fff8;
+  background: #294b38;
+}
+:root[data-theme="dark"] .modalActions {
+  background: #19241d;
+}
+@media (max-width: 570px) {
+  dialog {
+    width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 14px;
+  }
+  dialog > form {
+    max-height: calc(100dvh - 48px);
+  }
+  .modalTitle .square {
+    flex-shrink: 0;
+  }
+  .modalActions {
+    margin-top: 9px;
+    padding-top: 9px;
   }
 }
 @media (max-width: 570px) {

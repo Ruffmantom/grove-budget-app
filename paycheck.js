@@ -23,11 +23,11 @@ function payrollEditSetup() {
   const cutoff = s?.anchor.cutoff || end;
   const days = s?.schedule || Array.from({ length: 7 }, (_, day) => ({ day, minutes: 0, extraMinutes: 0, available: false }));
   const rates = rate || { regularRateCents: 0, otRateCents: 0, retentionBps: 8000, fixedDeductionsCents: 0, additionalRetentionBps: null, thresholdMinutes: 2400, thresholdMode: 'week', workweekStart: 1, countPTO: false, countHoliday: false };
-  const dayFields = days.map((d, i) => `<div class="payrollDaySetup">
+  const dayFields = `<div class="payrollScheduleHeader" aria-hidden="true"><span></span><span>Regular hours</span><span>Extra capacity</span></div>${days.map((d, i) => `<div class="payrollDaySetup">
     <label class="check"><input type="checkbox" name="available${i}" ${d.available ? 'checked' : ''}>${payrollDayName(i)}</label>
-    <label>Regular hours<input name="regular${i}" type="number" min="0" max="24" step="0.25" inputmode="decimal" value="${d.minutes / 60}"></label>
-    <label>Extra capacity<input name="extra${i}" type="number" min="0" max="24" step="0.25" inputmode="decimal" value="${d.extraMinutes / 60}"></label>
-  </div>`).join('');
+    <input name="regular${i}" type="number" aria-label="${payrollDayName(i)} regular hours" min="0" max="24" step="0.25" inputmode="decimal" value="${d.minutes / 60}">
+    <input name="extra${i}" type="number" aria-label="${payrollDayName(i)} extra capacity in hours" min="0" max="24" step="0.25" inputmode="decimal" value="${d.extraMinutes / 60}">
+  </div>`).join('')}`;
   popup('Paycheck setup', `${db.demo ? '<p class="demoNote">These settings stay in this sample until you start fresh.</p>' : ''}
     <p>Set the confirmed payroll rules once. Grove uses integer minutes and cents for its estimates.</p>
     <h3>Rates and take-home estimate</h3>

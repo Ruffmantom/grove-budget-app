@@ -37,7 +37,7 @@ The Paycheck view uses a hash route (for example, `#paycheck/2027-05`) so GitHub
 
 ## Back up and move data
 
-**Settings → Download backup** exports every month, goal and optional payroll setup. Payroll backups include pay rates and rules, schedules, timecards, planned shifts, check adjustments and deposit links, opening cash, dated payments and confirmed future receipts. These details are sensitive. Keep backups off GitHub and transfer them securely. Use **Settings → Restore a backup** on the other device. Restore replaces all Grove data at that location. Older version-1 Grove backups without payroll data still restore. Save a backup before clearing browser data, changing sites, changing browsers or replacing data. There is no automatic cloud sync. Opening the site from a home screen shortcut may use a separate storage area.
+**Settings → Download backup** exports every month, goal, appearance preference and optional payroll setup. Payroll backups include pay rates and rules, schedules, timecards, planned shifts, check adjustments and deposit links, opening cash, dated payments and confirmed future receipts. These details are sensitive. Keep backups off GitHub and transfer them securely. Use **Settings → Restore a backup** on the other device. Restore replaces all Grove data at that location. Older version-1 Grove backups without payroll data or an appearance preference still restore. Save a backup before clearing browser data, changing sites, changing browsers or replacing data. There is no automatic cloud sync. Opening the site from a home screen shortcut may use a separate storage area.
 
 ## Customize
 
